@@ -32,3 +32,6 @@ input, textarea, select { background: var(--panel2); color: var(--text);
 h2 { margin-top: 0; }
 .dim { color: var(--dim); }
 .mono { font-family: var(--mono); }
+.chat-thread { margin-bottom: 12px; }
+.chat-user { border-left: 3px solid var(--accent); }
+.chat-assistant { border-left: 3px solid var(--warn); }
