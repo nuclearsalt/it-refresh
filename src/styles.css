@@ -35,3 +35,8 @@ h2 { margin-top: 0; }
 .chat-thread { margin-bottom: 12px; }
 .chat-user { border-left: 3px solid var(--accent); }
 .chat-assistant { border-left: 3px solid var(--warn); }
+.jargon { position: relative; }
+.jargon > a { color: inherit; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.jargon-tip { position: absolute; left: 0; top: 1.5em; z-index: 10; width: 260px;
+  background: var(--panel2); border: 1px solid var(--accent); border-radius: 6px;
+  padding: 8px 10px; font-size: 13px; }
