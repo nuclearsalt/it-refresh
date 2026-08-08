@@ -111,7 +111,7 @@ export default function ScenarioChat() {
                     placeholder="Ask a question, or explain your fix in plain English…" />
                   <p>
                     <button className="btn btn-primary" disabled={busy} onClick={send}>Send</button>{' '}
-                    <button className="btn" onClick={() => setPhase('committing')}>Commit to resolution</button>
+                    <button className="btn" disabled={busy} onClick={() => setPhase('committing')}>Commit to resolution</button>
                   </p>
                 </div>
               ) : (
@@ -121,7 +121,7 @@ export default function ScenarioChat() {
                     placeholder="What was wrong, what you did, in words the user understands…" />
                   <p>
                     <button className="btn btn-primary" disabled={busy} onClick={grade}>Submit for grading</button>{' '}
-                    <button className="btn" onClick={() => setPhase('chat')}>Back to chat</button>
+                    <button className="btn" disabled={busy} onClick={() => setPhase('chat')}>Back to chat</button>
                   </p>
                 </div>
               )}

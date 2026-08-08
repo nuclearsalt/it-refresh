@@ -88,4 +88,23 @@ describe('ScenarioChat', () => {
     await user.type(screen.getByLabelText('Your notes'), 'fan loud, chrome')
     expect(storage.getNotes('mac-slow')).toBe('fan loud, chrome')
   })
+
+  it('disables Commit to resolution while a send is in flight', async () => {
+    vi.mocked(chat).mockReturnValueOnce(new Promise(() => {}))
+    const user = userEvent.setup()
+    setup()
+    await user.type(screen.getByLabelText('Your message'), 'Is it slow everywhere?')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByRole('button', { name: 'Commit to resolution' })).toBeDisabled()
+  })
+
+  it('disables Back to chat while a grade is in flight', async () => {
+    vi.mocked(chat).mockReturnValueOnce(new Promise(() => {}))
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: 'Commit to resolution' }))
+    await user.type(screen.getByLabelText('Your diagnosis and explanation to the user'), 'Chrome tab was the hog.')
+    await user.click(screen.getByRole('button', { name: 'Submit for grading' }))
+    expect(screen.getByRole('button', { name: 'Back to chat' })).toBeDisabled()
+  })
 })
