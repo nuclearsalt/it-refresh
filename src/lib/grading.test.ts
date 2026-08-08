@@ -32,6 +32,24 @@ describe('parseGradeReport', () => {
     expect(parseGradeReport('total garbage')).toBeNull()
     expect(parseGradeReport(JSON.stringify({ accuracy: valid.accuracy }))).toBeNull()
   })
+
+  it('ignores stray braces after JSON', () => {
+    const withTrailingBrace = `${JSON.stringify(valid)}\nGood luck! :-}`
+    expect(parseGradeReport(withTrailingBrace)?.accuracy.grade).toBe('A-')
+  })
+
+  it('handles stray braces before JSON', () => {
+    const withLeadingBrace = `Some markdown { code\n${JSON.stringify(valid)}\nMore text`
+    expect(parseGradeReport(withLeadingBrace)?.clarity.grade).toBe('B')
+  })
+
+  it('handles braces inside JSON string fields', () => {
+    const withBracesInString = {
+      ...valid,
+      accuracy: { grade: 'A-', justification: 'close the {stuck} program }' },
+    }
+    expect(parseGradeReport(JSON.stringify(withBracesInString))?.accuracy.justification).toBe('close the {stuck} program }')
+  })
 })
 
 describe('parseQuizGrade', () => {
