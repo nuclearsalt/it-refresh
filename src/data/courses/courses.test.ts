@@ -16,4 +16,8 @@ describe('course data integrity', () => {
   it('getCourse finds slice-the-pie', () => {
     expect(getCourse('slice-the-pie')?.title).toBe('Slice the Pie')
   })
+
+  it('contains all four v1 courses', () => {
+    expect(courses.map(c => c.id).sort()).toEqual(['network-paths', 'six-step', 'slice-the-pie', 'triage'])
+  })
 })
