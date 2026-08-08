@@ -24,4 +24,28 @@ describe('Jargon', () => {
     expect(screen.getByText('mystery')).toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
+
+  it('keeps tooltip visible when focused and then hovered', async () => {
+    const user = userEvent.setup()
+    wrap(<Jargon slug="dns">DNS</Jargon>)
+    const link = screen.getByRole('link')
+    await user.tab()
+    expect(link).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    await user.hover(screen.getByText('DNS'))
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    await user.unhover(screen.getByText('DNS'))
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+  })
+
+  it('associates tooltip with link via aria-describedby', async () => {
+    const user = userEvent.setup()
+    wrap(<Jargon slug="dns">DNS</Jargon>)
+    const link = screen.getByRole('link')
+    await user.hover(screen.getByText('DNS'))
+    const tooltip = screen.getByRole('tooltip')
+    const tooltipId = tooltip.getAttribute('id')
+    expect(tooltipId).toBe('jargon-tip-dns')
+    expect(link).toHaveAttribute('aria-describedby', 'jargon-tip-dns')
+  })
 })
