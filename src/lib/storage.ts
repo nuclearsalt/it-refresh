@@ -61,6 +61,7 @@ export function importAll(json: string): void {
   if (p.app !== 'it-refresh' || typeof p.data !== 'object' || p.data === null) {
     throw new Error('Not an IT Refresh backup')
   }
+  clearAll()
   for (const [k, v] of Object.entries(p.data)) {
     if (k.startsWith(P) && typeof v === 'string') localStorage.setItem(k, v)
   }

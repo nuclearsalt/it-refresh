@@ -60,6 +60,23 @@ describe('storage', () => {
     expect(() => storage.importAll('{"evil":"x"}')).toThrow()
   })
 
+  it('importAll replaces existing state, not merges', () => {
+    storage.setApiKey('old-key')
+    storage.setNotes('mac-slow', 'original note')
+    const backup = storage.exportAll()
+    storage.setNotes('other-scenario', 'extra note')
+    storage.importAll(backup)
+    expect(storage.getApiKey()).toBe('old-key')
+    expect(storage.getNotes('mac-slow')).toBe('original note')
+    expect(storage.getNotes('other-scenario')).toBe('')
+  })
+
+  it('importAll does not clear data on invalid payload', () => {
+    storage.setNotes('mac-slow', 'important data')
+    expect(() => storage.importAll('{"evil":"x"}')).toThrow()
+    expect(storage.getNotes('mac-slow')).toBe('important data')
+  })
+
   it('clearAll removes only itr: keys', () => {
     storage.setApiKey('sk-test')
     localStorage.setItem('other-app', 'keep')
