@@ -38,4 +38,14 @@ describe('weakAreas', () => {
     expect(clarity.avgPoints).toBeLessThan(accuracy.avgPoints)
     expect(out.indexOf(clarity)).toBeLessThan(out.indexOf(accuracy))
   })
+
+  it('rounds half-cent boundaries correctly with epsilon', () => {
+    // Two results pool to [4, 4, 1.7, 0] in Mac bucket: avg 2.425 should round to 2.43
+    const out = weakAreas([
+      result('mac-slow', 'A', 'A'),      // accuracy 4, clarity 4
+      result('mac-slow', 'C-', 'F'),     // accuracy 1.7, clarity 0
+    ], scenarios)
+    const macArea = out.find(w => w.label === 'Mac')!
+    expect(macArea.avgPoints).toBe(2.43)
+  })
 })

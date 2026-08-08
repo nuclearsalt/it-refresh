@@ -27,10 +27,13 @@ export function weakAreas(results: StoredScenarioResult[], scenarios: Scenario[]
     if (g.priority) push('Priority handling', gradeToPoints(g.priority.grade))
   }
   return [...buckets.entries()]
-    .map(([label, pts]) => ({
-      label,
-      avgPoints: Math.round((pts.reduce((a, b) => a + b, 0) / pts.length) * 100) / 100,
-      count: pts.length,
-    }))
+    .map(([label, pts]) => {
+      const avg = pts.reduce((a, b) => a + b, 0) / pts.length
+      return {
+        label,
+        avgPoints: Math.round((avg + 1e-10) * 100) / 100,
+        count: pts.length,
+      }
+    })
     .sort((a, b) => a.avgPoints - b.avgPoints)
 }
