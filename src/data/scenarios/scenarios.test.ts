@@ -24,4 +24,11 @@ describe('scenario data integrity', () => {
     expect(getScenario('mac-slow')?.number).toBe(1)
     expect(getScenario('nope')).toBeUndefined()
   })
+
+  it('has all 12 v1 scenarios, 4 per domain', () => {
+    expect(scenarios).toHaveLength(12)
+    for (const d of ['mac', 'network', 'workspace'] as const) {
+      expect(scenarios.filter(s => s.domain === d)).toHaveLength(4)
+    }
+  })
 })
