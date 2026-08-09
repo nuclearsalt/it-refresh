@@ -11,10 +11,13 @@ export default function Scorecard() {
   function download() {
     const blob = new Blob([storage.exportAll()], { type: 'application/json' })
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
+    const url = URL.createObjectURL(blob)
+    a.href = url
     a.download = 'it-refresh-progress.json'
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(a.href)
+    document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
   return (
