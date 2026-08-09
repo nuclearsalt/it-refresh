@@ -30,7 +30,7 @@ export default function CoursePlayer() {
     try {
       const first = await chat({
         apiKey: storage.getApiKey()!, model: storage.getModel(), system,
-        messages: [{ role: 'user', content: user }],
+        messages: [{ role: 'user', content: user }], maxTokens: 8192,
       })
       let parsed = parseQuizGrade(first)
       if (!parsed) {
@@ -40,7 +40,7 @@ export default function CoursePlayer() {
             { role: 'user', content: user },
             { role: 'assistant', content: first },
             { role: 'user', content: 'Return ONLY the JSON object, no other text.' },
-          ],
+          ], maxTokens: 8192,
         })
         parsed = parseQuizGrade(second)
         if (!parsed) { setError('Grading came back malformed: ' + second); setBusy(false); return }

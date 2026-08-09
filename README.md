@@ -3,7 +3,7 @@
 A personal IT-support training tool featuring:
 
 - **Scenario Engine**: LLM-roleplayed help desk ticket scenarios with hidden ground truth grading based on accuracy, clarity, and priority
-- **Theory Courses**: Four troubleshooting theory courses (macOS, networking, hardware, processes) with LLM-graded recall quizzes
+- **Theory Courses**: Four troubleshooting theory courses (Slice the Pie, Network Paths, The Six Steps, and Triage & Prioritization) with LLM-graded recall quizzes
 - **Jargon Glossary**: Comprehensive IT terms with external reference links
 
 ## Getting Started
@@ -29,7 +29,7 @@ Scenarios require an **Anthropic API key** to generate LLM feedback. To add your
 
 1. Click **Settings** in the app
 2. Paste your Anthropic API key
-3. The key is stored **only in your browser's localStorage** — it is never sent to a server, never committed, and never persisted outside this browser
+3. The key is stored only in this browser, never committed, and only ever sent directly to the Anthropic API
 
 Courses and the glossary work without an API key.
 

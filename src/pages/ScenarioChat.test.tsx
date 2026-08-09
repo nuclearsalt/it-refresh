@@ -69,6 +69,20 @@ describe('ScenarioChat', () => {
     expect(storage.getScenarioResult('mac-slow')?.gradeReport.accuracy.grade).toBe('A')
   })
 
+  it('still shows the grade report and a non-blocking notice when the save fails', async () => {
+    vi.mocked(chat).mockResolvedValueOnce(gradeJson)
+    const saveSpy = vi.spyOn(storage, 'saveScenarioResult').mockReturnValueOnce(false)
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: 'Commit to resolution' }))
+    await user.type(screen.getByLabelText('Your diagnosis and explanation to the user'),
+      'One webpage was hogging your computer. Closing Chrome frees it up — your slides are safe.')
+    await user.click(screen.getByRole('button', { name: 'Submit for grading' }))
+    expect(await screen.findByText('nailed it')).toBeInTheDocument()
+    expect(screen.getByText(/couldn.t be saved/)).toBeInTheDocument()
+    saveSpy.mockRestore()
+  })
+
   it('re-asks once when grading output is malformed', async () => {
     vi.mocked(chat)
       .mockResolvedValueOnce('sorry, here is prose instead of JSON')

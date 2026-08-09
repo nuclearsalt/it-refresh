@@ -45,13 +45,29 @@ describe('storage', () => {
     expect(storage.getLastScenario()).toBe('mac-slow')
   })
 
-  it('exportAll/importAll round-trips everything', () => {
+  it('exportAll excludes the apiKey and model, but other data round-trips', () => {
     storage.setApiKey('sk-test')
+    storage.setModel('claude-opus-5')
     storage.saveScenarioResult(result)
     const blob = storage.exportAll()
+    expect(blob).not.toContain('sk-test')
+    const parsed = JSON.parse(blob) as { data: Record<string, string> }
+    expect(parsed.data['itr:apiKey']).toBeUndefined()
+    expect(parsed.data['itr:model']).toBeUndefined()
     localStorage.clear()
     storage.importAll(blob)
-    expect(storage.getApiKey()).toBe('sk-test')
+    expect(storage.getApiKey()).toBeNull()
+    expect(storage.getScenarioResult('mac-slow')).not.toBeNull()
+  })
+
+  it('importAll preserves the currently-set apiKey and model instead of clobbering them', () => {
+    storage.setApiKey('local-machine-key')
+    storage.setModel('claude-haiku-4-5-20251001')
+    storage.saveScenarioResult(result)
+    const backupWithResult = storage.exportAll() // backup never contains apiKey/model
+    storage.importAll(backupWithResult)
+    expect(storage.getApiKey()).toBe('local-machine-key')
+    expect(storage.getModel()).toBe('claude-haiku-4-5-20251001')
     expect(storage.getScenarioResult('mac-slow')).not.toBeNull()
   })
 
@@ -83,5 +99,24 @@ describe('storage', () => {
     storage.clearAll()
     expect(storage.getApiKey()).toBeNull()
     expect(localStorage.getItem('other-app')).toBe('keep')
+  })
+
+  it('write failures are caught and return false instead of throwing', () => {
+    expect(storage.saveScenarioResult(result)).toBe(true)
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota exceeded', 'QuotaExceededError')
+    })
+    try {
+      expect(() => storage.saveScenarioResult(result)).not.toThrow()
+      expect(storage.saveScenarioResult(result)).toBe(false)
+      expect(() => storage.setNotes('mac-slow', 'x')).not.toThrow()
+      expect(storage.setNotes('mac-slow', 'x')).toBe(false)
+      expect(storage.setApiKey('k')).toBe(false)
+      expect(storage.setModel('m')).toBe(false)
+      expect(storage.setLastScenario('mac-slow')).toBe(false)
+      expect(storage.saveQuizResult({ courseId: 'c', grades: [], completedAt: '2026-08-08T00:00:00Z' })).toBe(false)
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

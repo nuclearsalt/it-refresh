@@ -23,6 +23,7 @@ export default function ScenarioChat() {
   const [finalAnswer, setFinalAnswer] = useState('')
   const [report, setReport] = useState<GradeReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   if (!scenario) return <h2>Scenario not found</h2>
@@ -51,7 +52,7 @@ export default function ScenarioChat() {
     try {
       const first = await chat({
         apiKey: storage.getApiKey()!, model: storage.getModel(), system,
-        messages: [{ role: 'user', content: user }], maxTokens: 2048,
+        messages: [{ role: 'user', content: user }], maxTokens: 8192,
       })
       let parsed = parseGradeReport(first)
       if (!parsed) {
@@ -61,7 +62,7 @@ export default function ScenarioChat() {
             { role: 'user', content: user },
             { role: 'assistant', content: first },
             { role: 'user', content: 'Return ONLY the JSON object, no other text.' },
-          ], maxTokens: 2048,
+          ], maxTokens: 8192,
         })
         parsed = parseGradeReport(second)
         if (!parsed) {
@@ -70,13 +71,19 @@ export default function ScenarioChat() {
           return
         }
       }
+      // Commit the graded state before attempting to persist it: the grading call already
+      // succeeded (and was paid for), so a localStorage write failure below must not hide
+      // the report or fall into the catch block's generic "Request failed" message.
       setReport(parsed)
-      storage.saveScenarioResult({
+      setPhase('graded')
+      const saved = storage.saveScenarioResult({
         scenarioId: scenario!.id, gradeReport: parsed,
         transcript: [...messages, { role: 'user', content: finalAnswer }],
         completedAt: new Date().toISOString(),
       })
-      setPhase('graded')
+      if (!saved) {
+        setSaveError("Grade shown but couldn't be saved — your browser storage is full or unavailable. Use Export on the Scorecard.")
+      }
     } catch {
       setError('Request failed — your message is preserved.')
     } finally { setBusy(false) }
@@ -92,12 +99,15 @@ export default function ScenarioChat() {
       </div>
       <KeyGate>
         {phase === 'graded' && report ? (
-          <GradeReportView report={report}
-            onRetry={() => {
-              setMessages([{ role: 'assistant', content: scenario.openingMessage }])
-              setPhase('chat'); setReport(null); setFinalAnswer(''); setError(null)
-            }}
-            onNext={() => navigate('/scenarios')} />
+          <>
+            {saveError && <div className="card"><span className="chip chip-urgent">{saveError}</span></div>}
+            <GradeReportView report={report}
+              onRetry={() => {
+                setMessages([{ role: 'assistant', content: scenario.openingMessage }])
+                setPhase('chat'); setReport(null); setFinalAnswer(''); setError(null); setSaveError(null)
+              }}
+              onNext={() => navigate('/scenarios')} />
+          </>
         ) : (
           <div style={{ display: 'flex', gap: 14 }}>
             <div style={{ flex: 2 }}>
